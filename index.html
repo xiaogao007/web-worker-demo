@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <button onclick="startWorker()">开始计算！</button>
+  <p id="result">结果会出现在这里</p>
+
+  <script>
+    function startWorker() {
+      // 1. 创建 Worker（注意同源限制）
+      const worker = new Worker('./worker.js');
+
+      // 2. 发消息：把活丢给 Worker
+      worker.postMessage({ count: 1e8 });
+
+      // 3. 收结果：Worker 算完会回传
+      worker.onmessage = (e) => {
+        document.getElementById('result').textContent = `总和：${e.data}`;
+        worker.terminate(); // 干完活就让它下班
+      };
+
+      // 4. 监听错误（防止背锅）
+      worker.onerror = (err) => console.error('Worker 崩溃：', err);
+      
+    }
+  </script>
+</body>
+</html>
